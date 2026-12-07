@@ -53,35 +53,21 @@ jobs:
         run: |
           find . -name '._*' -type f -delete
 
+      # Install Tuist using Mise instead of the Cloudflare-blocked
+      # install.tuist.io shell script.
+      - name: Install Mise
+        uses: jdx/mise-action@v2
+
       - name: Install Tuist
         shell: bash
         run: |
-          curl -Ls https://install.tuist.io | bash
+          mise use -g tuist@latest
 
-          TUist_BIN="$(command -v tuist || true)"
+          echo "Tuist version:"
+          tuist --version
 
-          if [ -z "$TUist_BIN" ]; then
-            for candidate in \
-              "$HOME/.local/bin/tuist" \
-              "$HOME/.tuist/bin/tuist" \
-              "/opt/homebrew/bin/tuist" \
-              "/usr/local/bin/tuist"; do
-
-              if [ -x "$candidate" ]; then
-                TUist_BIN="$candidate"
-                break
-              fi
-            done
-          fi
-
-          if [ -z "$TUist_BIN" ]; then
-            echo "::error::Tuist executable was not found after installation."
-            exit 1
-          fi
-
-          echo "$(dirname "$TUist_BIN")" >> "$GITHUB_PATH"
-
-          "$TUist_BIN" version
+          echo "Tuist executable:"
+          command -v tuist
 
       - name: Verify project configuration
         shell: bash
@@ -134,13 +120,13 @@ jobs:
             -workspace MedianIOS.xcworkspace \
             > "$RUNNER_TEMP/xcode-list.json"
 
-          python3 - <<'PY'
+          python3 - "$RUNNER_TEMP/xcode-list.json" <<'PY'
           import json
           import sys
 
-          with open(
-              "/Users/runner/work/_temp/xcode-list.json"
-          ) as f:
+          json_path = sys.argv[1]
+
+          with open(json_path) as f:
               data = json.load(f)
 
           schemes = data.get("workspace", {}).get("schemes", [])
@@ -200,7 +186,6 @@ jobs:
           fi
 
           echo "Application found: $APP_PATH"
-
           echo "app_path=$APP_PATH" >> "$GITHUB_OUTPUT"
 
           echo "Bundle identifier verified:"
