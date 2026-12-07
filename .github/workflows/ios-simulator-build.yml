@@ -1,0 +1,193 @@
+
+name: Land2Land iOS Simulator Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.*"
+      - "ios/**"
+      - ".github/workflows/ios-simulator-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-build
+  cancel-in-progress: true
+
+jobs:
+  build-ios-simulator:
+    name: Build Land2Land for iOS Simulator
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Display environment
+        run: |
+          node --version
+          npm --version
+          xcodebuild -version
+          xcrun simctl list devices available
+
+      - name: Detect Capacitor configuration
+        id: capacitor
+        shell: bash
+        run: |
+          if [ -f "capacitor.config.ts" ] || \
+             [ -f "capacitor.config.js" ] || \
+             [ -f "capacitor.config.json" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No Capacitor configuration found."
+            exit 1
+          fi
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Locate Xcode project
+        id: xcode
+        shell: bash
+        run: |
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            echo "workspace=ios/App/App.xcworkspace" >> "$GITHUB_OUTPUT"
+            echo "type=workspace" >> "$GITHUB_OUTPUT"
+          elif [ -d "ios/App/App.xcodeproj" ]; then
+            echo "project=ios/App/App.xcodeproj" >> "$GITHUB_OUTPUT"
+            echo "type=project" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No App.xcworkspace or App.xcodeproj found."
+            find ios -maxdepth 4 -type d || true
+            exit 1
+          fi
+
+      - name: Find app scheme
+        id: scheme
+        shell: bash
+        run: |
+          if [ "${{ steps.xcode.outputs.type }}" = "workspace" ]; then
+            SCHEMES=$(xcodebuild \
+              -list \
+              -workspace "${{ steps.xcode.outputs.workspace }}" \
+              -json)
+          else
+            SCHEMES=$(xcodebuild \
+              -list \
+              -project "${{ steps.xcode.outputs.project }}" \
+              -json)
+          fi
+
+          echo "$SCHEMES"
+
+          SCHEME=$(echo "$SCHEMES" | \
+            python3 -c '
+          import json,sys
+          data=json.load(sys.stdin)
+          schemes=data.get("workspace", data.get("project", {})).get("schemes", [])
+          if "App" in schemes:
+              print("App")
+          elif schemes:
+              print(schemes[0])
+          else:
+              sys.exit("No Xcode scheme found")
+          ')
+
+          echo "name=$SCHEME" >> "$GITHUB_OUTPUT"
+
+      - name: Build iOS Simulator application
+        shell: bash
+        run: |
+          mkdir -p build/ios-simulator
+
+          if [ "${{ steps.xcode.outputs.type }}" = "workspace" ]; then
+            xcodebuild \
+              -workspace "${{ steps.xcode.outputs.workspace }}" \
+              -scheme "${{ steps.scheme.outputs.name }}" \
+              -configuration Debug \
+              -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$PWD/build/DerivedData" \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            xcodebuild \
+              -project "${{ steps.xcode.outputs.project }}" \
+              -scheme "${{ steps.scheme.outputs.name }}" \
+              -configuration Debug \
+              -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$PWD/build/DerivedData" \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          fi
+
+      - name: Locate compiled application
+        id: app
+        shell: bash
+        run: |
+          APP_PATH=$(find "$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator" \
+            -maxdepth 1 -type d -name "*.app" -print -quit)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::Simulator .app bundle was not generated."
+            find "$PWD/build/DerivedData/Build/Products" -maxdepth 3
+            exit 1
+          fi
+
+          echo "path=$APP_PATH" >> "$GITHUB_OUTPUT"
+          echo "Found app: $APP_PATH"
+
+      - name: Verify simulator architecture
+        shell: bash
+        run: |
+          EXECUTABLE=$(/usr/libexec/PlistBuddy \
+            -c "Print :CFBundleExecutable" \
+            "${{ steps.app.outputs.path }}/Info.plist")
+
+          APP_BINARY="${{ steps.app.outputs.path }}/$EXECUTABLE"
+
+          echo "Checking binary: $APP_BINARY"
+          file "$APP_BINARY"
+          xcrun lipo -info "$APP_BINARY"
+
+          xcrun lipo -verify_arch arm64 "$APP_BINARY" || \
+            echo "::warning::ARM64 simulator architecture not found."
+
+      - name: Package simulator application
+        shell: bash
+        run: |
+          mkdir -p release
+
+          ditto -c -k --sequesterRsrc --keepParent \
+            "${{ steps.app.outputs.path }}" \
+            "release/Land2Land-iOS-Simulator.zip"
+
+          ls -lh release/
+
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Land2Land-iOS-Simulator
+          path: release/Land2Land-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
