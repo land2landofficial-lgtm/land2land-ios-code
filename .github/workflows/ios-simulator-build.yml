@@ -62,10 +62,10 @@ jobs:
         shell: bash
         run: |
           mise use -g tuist@latest
-
+      
           echo "Tuist version:"
-          tuist --version
-
+          tuist version
+      
           echo "Tuist executable:"
           command -v tuist
 
