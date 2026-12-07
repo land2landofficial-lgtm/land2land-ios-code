@@ -1,5 +1,5 @@
 
-name: Land2Land iOS Simulator Build
+name: Land2Land - Median iOS Simulator Build
 
 on:
   workflow_dispatch:
@@ -7,303 +7,105 @@ on:
     branches:
       - main
     paths:
-      - "package.json"
-      - "package-lock.json"
-      - "npm-shrinkwrap.json"
-      - "yarn.lock"
-      - "capacitor.config.*"
-      - "ios/**"
-      - ".github/workflows/ios-simulator-build.yml"
+      - 'LeanIOS/**'
+      - 'LeanIOSTests/**'
+      - 'Project.swift'
+      - 'Workspace.swift'
+      - 'Tuist.swift'
+      - 'dependencies.json'
+      - 'package.json'
+      - '.github/workflows/ios-simulator-build.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: land2land-ios-simulator
+  group: ios-simulator-build
   cancel-in-progress: true
 
 jobs:
-  build-ios-simulator:
-    name: Build Land2Land iOS Simulator
+  build:
+    name: Generate and Build iOS Simulator App
     runs-on: macos-latest
-    timeout-minutes: 45
 
     steps:
-      # 1. Checkout source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Set up Node only if package.json exists
-      - name: Set up Node.js
-        if: ${{ hashFiles('package.json') != '' }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      # 3. Install dependencies without requiring a lock file
-      - name: Install Node dependencies
-        if: ${{ hashFiles('package.json') != '' }}
-        shell: bash
+      - name: Select Xcode
         run: |
-          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
-            npm ci --no-audit --no-fund
-          elif [ -f yarn.lock ]; then
-            corepack enable
-            yarn install --frozen-lockfile
-          else
-            echo "No lock file found. Using npm install."
-            npm install --no-audit --no-fund
-          fi
-
-      # 4. Display build environment
-      - name: Display environment
-        run: |
-          echo "Node:"
-          node --version || true
-
-          echo "Xcode:"
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           xcodebuild -version
 
-          echo "Available simulators:"
-          xcrun simctl list devices available
-
-      # 5. Build web application if a build script exists
-      - name: Build web application
-        if: ${{ hashFiles('package.json') != '' }}
-        shell: bash
+      - name: Remove macOS resource-fork files
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
-            npm run build
-          else
-            echo "No web build script found. Skipping."
+          find . -name '._*' -type f -delete
+
+      - name: Install Tuist
+        run: |
+          curl -Ls https://install.tuist.io | bash
+          echo "$HOME/.tuist/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.tuist/bin:$PATH"
+          tuist version
+
+      - name: Generate Xcode project
+        run: |
+          export PATH="$HOME/.tuist/bin:$PATH"
+          tuist generate
+
+      - name: Verify generated workspace
+        run: |
+          if [ ! -d "MedianIOS.xcworkspace" ]; then
+            echo "MedianIOS.xcworkspace was not generated."
+            find . -maxdepth 3 \( -name "*.xcworkspace" -o -name "*.xcodeproj" \)
+            exit 1
           fi
 
-      # 6. Sync Capacitor only when its local CLI exists
-      - name: Sync Capacitor iOS
-        shell: bash
+          xcodebuild -list -workspace MedianIOS.xcworkspace
+
+      - name: Build Median for iOS Simulator
         run: |
-          if { [ -f capacitor.config.ts ] || \
-               [ -f capacitor.config.js ] || \
-               [ -f capacitor.config.json ]; } && \
-               [ -x node_modules/.bin/cap ]; then
+          xcodebuild \
+            -workspace MedianIOS.xcworkspace \
+            -scheme Median \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/MedianDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-            npx cap sync ios
-
-          else
-            echo "Capacitor sync skipped."
-            echo "Using the existing native iOS project."
-          fi
-
-      # 7. Locate Xcode workspace or project
-      - name: Locate Xcode project
-        id: xcode
-        shell: bash
-        run: |
-          python3 <<'PY'
-          import os
-          import glob
-
-          candidates = []
-
-          for pattern in [
-              "ios/App/*.xcworkspace",
-              "ios/*.xcworkspace",
-              "ios/App/*.xcodeproj",
-              "ios/*.xcodeproj",
-              "*.xcworkspace",
-              "*.xcodeproj"
-          ]:
-              candidates.extend(glob.glob(pattern))
-
-          candidates = [
-              p for p in candidates
-              if os.path.isdir(p)
-              and not p.endswith("Pods.xcodeproj")
-          ]
-
-          workspaces = [p for p in candidates if p.endswith(".xcworkspace")]
-          projects = [p for p in candidates if p.endswith(".xcodeproj")]
-
-          if workspaces:
-              selected = workspaces[0]
-              kind = "workspace"
-          elif projects:
-              selected = projects[0]
-              kind = "project"
-          else:
-              print("::error::No Xcode workspace or project found.")
-              os.system("find . -maxdepth 5 \\( -name '*.xcodeproj' -o -name '*.xcworkspace' \\) -print")
-              raise SystemExit(1)
-
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"path={selected}\n")
-              f.write(f"type={kind}\n")
-
-          print(f"Selected Xcode {kind}: {selected}")
-          PY
-
-      # 8. Find Xcode build scheme
-      - name: Find Xcode scheme
-        id: scheme
-        shell: bash
-        run: |
-          PROJECT_PATH="${{ steps.xcode.outputs.path }}"
-          PROJECT_TYPE="${{ steps.xcode.outputs.type }}"
-
-          if [ "$PROJECT_TYPE" = "workspace" ]; then
-            SCHEMES=$(xcodebuild \
-              -list \
-              -json \
-              -workspace "$PROJECT_PATH" 2>/dev/null)
-          else
-            SCHEMES=$(xcodebuild \
-              -list \
-              -json \
-              -project "$PROJECT_PATH" 2>/dev/null)
-          fi
-
-          echo "$SCHEMES"
-
-          SCHEME=$(echo "$SCHEMES" | python3 -c '
-          import json, sys
-
-          data = json.load(sys.stdin)
-          key = "workspace" if "workspace" in data else "project"
-          schemes = data.get(key, {}).get("schemes", [])
-
-          if "App" in schemes:
-              print("App")
-          elif schemes:
-              print(schemes[0])
-          else:
-              sys.exit("No shared Xcode scheme found.")
-          ')
-
-          echo "name=$SCHEME" >> "$GITHUB_OUTPUT"
-          echo "Using scheme: $SCHEME"
-
-      # 9. Build iOS Simulator application
-      - name: Build iOS Simulator application
-        shell: bash
-        run: |
-          PROJECT_PATH="${{ steps.xcode.outputs.path }}"
-          PROJECT_TYPE="${{ steps.xcode.outputs.type }}"
-          SCHEME="${{ steps.scheme.outputs.name }}"
-
-          DERIVED_DATA="$PWD/build/DerivedData"
-
-          mkdir -p build/ios-simulator
-
-          if [ "$PROJECT_TYPE" = "workspace" ]; then
-
-            xcodebuild \
-              -workspace "$PROJECT_PATH" \
-              -scheme "$SCHEME" \
-              -configuration Debug \
-              -sdk iphonesimulator \
-              -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath "$DERIVED_DATA" \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-
-          else
-
-            xcodebuild \
-              -project "$PROJECT_PATH" \
-              -scheme "$SCHEME" \
-              -configuration Debug \
-              -sdk iphonesimulator \
-              -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath "$DERIVED_DATA" \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-
-          fi
-
-      # 10. Locate generated .app
-      - name: Locate compiled application
+      - name: Locate and verify simulator app
         id: app
-        shell: bash
         run: |
-          APP_DIR="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
-
-          APP_PATH=$(find "$APP_DIR" \
-            -maxdepth 1 \
-            -type d \
-            -name "*.app" \
+          APP_PATH=$(find "$RUNNER_TEMP/MedianDerivedData/Build/Products" \
+            -type d -name "Median.app" -path "*/Debug-iphonesimulator/*" \
             -print -quit)
 
           if [ -z "$APP_PATH" ]; then
-            echo "::error::No simulator .app bundle was generated."
-            find "$PWD/build/DerivedData/Build/Products" -maxdepth 4 -print || true
+            echo "Median.app was not found."
+            find "$RUNNER_TEMP/MedianDerivedData/Build/Products" -maxdepth 4
             exit 1
           fi
 
-          if [ ! -f "$APP_PATH/Info.plist" ]; then
-            echo "::error::App Info.plist is missing."
-            exit 1
-          fi
+          echo "Found app: $APP_PATH"
+          echo "app_path=$APP_PATH" >> "$GITHUB_OUTPUT"
 
-          echo "path=$APP_PATH" >> "$GITHUB_OUTPUT"
+          /usr/libexec/PlistBuddy \
+            -c "Print :CFBundleIdentifier" \
+            "$APP_PATH/Info.plist"
 
-          echo "Generated app:"
-          echo "$APP_PATH"
-
-      # 11. Verify simulator architecture
-      - name: Verify simulator architecture
-        shell: bash
+      - name: Package simulator app
         run: |
-          APP_PATH="${{ steps.app.outputs.path }}"
-
-          EXECUTABLE=$(/usr/libexec/PlistBuddy \
-            -c "Print :CFBundleExecutable" \
-            "$APP_PATH/Info.plist")
-
-          APP_BINARY="$APP_PATH/$EXECUTABLE"
-
-          echo "Application binary: $APP_BINARY"
-
-          file "$APP_BINARY"
-          xcrun lipo -info "$APP_BINARY"
-
-          if ! xcrun lipo -verify_arch arm64 "$APP_BINARY"; then
-            echo "::error::ARM64 iOS Simulator architecture is missing."
-            exit 1
-          fi
-
-          echo "ARM64 simulator architecture verified."
-
-      # 12. Create ZIP containing the .app bundle
-      - name: Package simulator application
-        shell: bash
-        run: |
-          mkdir -p release
-
+          mkdir -p "$RUNNER_TEMP/MedianArtifact"
           ditto -c -k --sequesterRsrc --keepParent \
-            "${{ steps.app.outputs.path }}" \
-            "release/Land2Land-iOS-Simulator.zip"
+            "${{ steps.app.outputs.app_path }}" \
+            "$RUNNER_TEMP/MedianArtifact/Median-iOS-Simulator.zip"
 
-          echo "Final package:"
-          ls -lh release/Land2Land-iOS-Simulator.zip
-
-          echo "ZIP contents:"
-          unzip -l release/Land2Land-iOS-Simulator.zip
-
-      # 13. Upload build artifact
       - name: Upload simulator build
         uses: actions/upload-artifact@v4
         with:
-          name: Land2Land-iOS-Simulator
-          path: release/Land2Land-iOS-Simulator.zip
+          name: Land2Land-Median-iOS-Simulator
+          path: ${{ runner.temp }}/MedianArtifact/Median-iOS-Simulator.zip
           if-no-files-found: error
           retention-days: 7
-
-      # 14. Build completion
-      - name: Build summary
-        if: success()
-        run: |
-          echo "## Land2Land iOS Simulator Build Successful" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Simulator application generated successfully." >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Artifact: Land2Land-iOS-Simulator.zip" >> "$GITHUB_STEP_SUMMARY"
