@@ -1,0 +1,665 @@
+{
+  "general": {
+    "initialUrl": "https://land2land.com",
+    "appName": "Land2Land | Buy & Sell All Typ",
+    "userAgentAdd": "median",
+    "publicKey": "bndmnxz",
+    "deviceRegKey": "tv5c94hw2pgkxxf2a3dcxvu0h0",
+    "forceUserAgent": "",
+    "enableWindowOpen": true,
+    "userAgentRegexes": [],
+    "replaceStrings": [],
+    "screenOrientation": {
+      "iphone": null,
+      "ipad": null,
+      "androidPhone": null,
+      "androidTablet": null
+    },
+    "nativeBridgeUrls": [],
+    "languages": [],
+    "androidPackageName": "com.land2land.app",
+    "iosBundleId": "com.land2land.app",
+    "keepScreenOn": null,
+    "iosUserAgentAdd": "median",
+    "iosForceUserAgent": "",
+    "androidUserAgentAdd": "median",
+    "androidForceUserAgent": "",
+    "androidSigningKey": "release",
+    "injectMedianJS": true,
+    "forceSessionCookieExpiry": 0,
+    "iosVersionName": "2.0.0",
+    "androidVersionName": "2.0.0",
+    "iosCustomHeaders": {},
+    "androidCustomHeaders": {},
+    "version": 10
+  },
+  "navigation": {
+    "androidPullToRefresh": false,
+    "iosPullToRefresh": true,
+    "androidShowOfflinePage": true,
+    "iosShowOfflinePage": true,
+    "iosConnectionOfflineTime": 5,
+    "androidConnectionOfflineTime": 5,
+    "toolbarNavigation": {
+      "enabled": false,
+      "visibilityByPages": "allPages",
+      "visibilityByBackButton": "backButtonActive",
+      "regexes": [
+        {
+          "enabled": true,
+          "regex": ".*"
+        }
+      ],
+      "items": [
+        {
+          "system": "back",
+          "titleType": "defaultText",
+          "visibility": "allPages",
+          "urlRegex": [
+            {
+              "enabled": true,
+              "regex": ".*"
+            }
+          ]
+        },
+        {
+          "system": "refresh",
+          "enabled": false,
+          "visibility": "allPages",
+          "urlRegex": [
+            {
+              "enabled": true,
+              "regex": ".*"
+            }
+          ]
+        },
+        {
+          "system": "forward",
+          "enabled": false,
+          "titleType": "defaultText",
+          "visibility": "allPages",
+          "urlRegex": [
+            {
+              "enabled": true,
+              "regex": ".*"
+            }
+          ]
+        }
+      ]
+    },
+    "actionConfig": {
+      "actions": [],
+      "actionSelection": [],
+      "active": true
+    },
+    "deepLinkDomains": {
+      "domains": [],
+      "enableAndroidApplinks": false,
+      "webCredentialsDomains": []
+    },
+    "androidShowRefreshButton": false,
+    "iosShowRefreshButton": false,
+    "tabNavigation": {
+      "tabSelectionConfig": [],
+      "tabMenus": [],
+      "active": false
+    },
+    "sidebarNavigation": {
+      "menuSelectionConfig": {
+        "redirectLocations": [
+          {
+            "regex": ".*",
+            "menuName": "default",
+            "loggedIn": true
+          }
+        ]
+      },
+      "menus": [
+        {
+          "active": false,
+          "name": "default",
+          "items": [
+            {
+              "url": "https://land2land.com/",
+              "label": "",
+              "subLinks": []
+            },
+            {
+              "url": "https://land2land.com/properties",
+              "label": "Buy",
+              "subLinks": []
+            },
+            {
+              "url": "https://land2land.com/sell",
+              "label": "Sell",
+              "subLinks": []
+            },
+            {
+              "url": "https://land2land.com/find-associate",
+              "label": "Find associate",
+              "subLinks": []
+            },
+            {
+              "url": "https://land2land.com/investments",
+              "label": "Investments",
+              "subLinks": []
+            },
+            {
+              "url": "https://land2land.com/auth/login",
+              "label": "",
+              "subLinks": []
+            }
+          ]
+        }
+      ]
+    },
+    "regexInternalExternal": {
+      "rules": [
+        {
+          "regex": "^(?!https?://).*",
+          "mode": "external",
+          "label": "Non-web links",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://([-\\w]+\\.)*facebook\\.com.*",
+          "mode": "appbrowser",
+          "label": "Facebook",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://([\\-\\w]+\\.)*(twitter|x)\\.com/.*",
+          "mode": "appbrowser",
+          "label": "Twitter/X",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://([-\\w]+\\.)*instagram\\.com/.*",
+          "mode": "appbrowser",
+          "label": "Instagram",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://maps\\.google\\.com.*",
+          "mode": "appbrowser",
+          "label": "Google Maps",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://([-\\w]+\\.)*google\\.com/maps/search/.*",
+          "mode": "appbrowser",
+          "label": "Google Maps Search",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://([-\\w]+\\.)*linkedin\\.com/.*",
+          "mode": "appbrowser",
+          "label": "LinkedIn",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?://login\\.microsoftonline\\.com.*",
+          "mode": "internal",
+          "label": "Microsoft Login",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "regex": "https?:\\/\\/([-\\w]+\\.)*land2land.com(\\/.*)?$",
+          "mode": "internal",
+          "label": "All pages on my domain",
+          "pagesToTrigger": "domain"
+        },
+        {
+          "regex": ".*",
+          "mode": "appbrowser",
+          "label": "All Other Links",
+          "pagesToTrigger": "all"
+        }
+      ],
+      "active": true
+    },
+    "navigationLevels": {
+      "active": true,
+      "levels": []
+    },
+    "navigationTitles": {
+      "active": true,
+      "titles": []
+    },
+    "redirects": [],
+    "ignorePageFinishedRegexes": [],
+    "iosSettings": {},
+    "swipeGestures": null,
+    "maxWindows": {
+      "enabled": false,
+      "numWindows": 5,
+      "autoClose": false
+    },
+    "migrationWarnings": [
+      "Sidebar: login-aware menu selection (menuSelectionConfig) is not supported by Native Navigation V2 and was not migrated — use the median.sidebar JavaScript Bridge API to switch menus at runtime."
+    ],
+    "linkBehavior": {
+      "active": true,
+      "rules": [
+        {
+          "routes": "*:",
+          "mode": "external",
+          "label": "Non-web links",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.facebook.com/**",
+          "mode": "appbrowser",
+          "label": "Facebook",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.twitter.com/**",
+          "mode": "appbrowser",
+          "label": "Twitter/X",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.x.com/**",
+          "mode": "appbrowser",
+          "label": "Twitter/X",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.instagram.com/**",
+          "mode": "appbrowser",
+          "label": "Instagram",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "maps.google.com/**",
+          "mode": "appbrowser",
+          "label": "Google Maps",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.google.com/maps/search/**",
+          "mode": "appbrowser",
+          "label": "Google Maps Search",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.linkedin.com/**",
+          "mode": "appbrowser",
+          "label": "LinkedIn",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "login.microsoftonline.com/**",
+          "mode": "internal",
+          "label": "Microsoft Login",
+          "pagesToTrigger": "custom"
+        },
+        {
+          "routes": "**.land2land.com/**",
+          "mode": "internal",
+          "label": "All pages on my domain",
+          "pagesToTrigger": "domain"
+        },
+        {
+          "routes": "**",
+          "mode": "appbrowser",
+          "label": "All Other Links",
+          "pagesToTrigger": "all"
+        }
+      ]
+    },
+    "linkBehaviorMigrationWarnings": [],
+    "defaultStyles": {
+      "topNavigationBar": {
+        "styling": {
+          "ios": {
+            "defaultDisplay": "text",
+            "imageType": "appIcon",
+            "newImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+            "newImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+            "textColor": "#0E0D08",
+            "textColorDark": "#ffffff",
+            "tintColor": "#f8f8f8",
+            "tintColorDark": "#202020",
+            "hideOnScroll": false
+          },
+          "android": {
+            "backgroundColor": "#FFFFFF",
+            "backgroundColorDark": "#333333",
+            "defaultDisplay": "text",
+            "imageType": "appIcon",
+            "newImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_android.png",
+            "newImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_android.png",
+            "textColor": "#1A100B",
+            "textColorDark": "#FFFFFF",
+            "hideOnScroll": false
+          }
+        },
+        "autoNewWindows": {
+          "active": true,
+          "items": []
+        }
+      },
+      "sidebarNavigationBar": {
+        "styling": {
+          "ios": {
+            "backgroundColor": "#f8f8f8",
+            "backgroundColorDark": "#202020",
+            "sidebarFont": "Default",
+            "sidebarImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+            "sidebarImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+            "textColor": "#0E0D08",
+            "textColorDark": "#ffffff",
+            "type": "appIcon"
+          },
+          "android": {
+            "showAppName": true,
+            "showLogo": true,
+            "backgroundColor": "#FFFFFF",
+            "backgroundColorDark": "#333333",
+            "foregroundColor": "#1A100B",
+            "foregroundColorDark": "#FFFFFF",
+            "separatorColor": "#CCCCCC",
+            "separatorColorDark": "#666666",
+            "highlightColor": "#1A100B",
+            "highlightColorDark": "#FFFFFF"
+          }
+        }
+      },
+      "bottomTabBar": {
+        "styling": {
+          "android": {
+            "backgroundColor": "#FFFFFF",
+            "backgroundColorDark": "#333333",
+            "textColor": "#949494",
+            "textColorDark": "#FFFFFF",
+            "indicatorColor": "#1A100B",
+            "indicatorColorDark": "#666666",
+            "hideOnScroll": false
+          },
+          "ios": {
+            "tintColor": "#f8f8f8",
+            "tintColorDark": "#000000",
+            "inactiveColor": "#A1A1A1",
+            "inactiveColorDark": "#818181",
+            "hideOnScroll": false
+          }
+        }
+      },
+      "contextualNavToolbar": {
+        "styling": {
+          "backgroundColor": "#ffffff",
+          "backgroundColorDark": "#333333"
+        }
+      }
+    },
+    "instances": [
+      {
+        "id": "default",
+        "name": "Default",
+        "visibleIn": "**",
+        "custom": false,
+        "components": {
+          "topNavigationBar": {
+            "active": false,
+            "items": [],
+            "dynamicTitle": {
+              "customTitle": true,
+              "showImage": false,
+              "title": "",
+              "titles": []
+            },
+            "allowLeftMenu": false
+          },
+          "sidebarNavigationBar": {
+            "active": false,
+            "items": [
+              {
+                "url": "https://land2land.com/",
+                "label": "",
+                "subLinks": []
+              },
+              {
+                "url": "https://land2land.com/properties",
+                "label": "Buy",
+                "subLinks": []
+              },
+              {
+                "url": "https://land2land.com/sell",
+                "label": "Sell",
+                "subLinks": []
+              },
+              {
+                "url": "https://land2land.com/find-associate",
+                "label": "Find associate",
+                "subLinks": []
+              },
+              {
+                "url": "https://land2land.com/investments",
+                "label": "Investments",
+                "subLinks": []
+              },
+              {
+                "url": "https://land2land.com/auth/login",
+                "label": "",
+                "subLinks": []
+              }
+            ]
+          },
+          "bottomTabBar": {
+            "active": false,
+            "items": []
+          },
+          "contextualNavToolbar": {
+            "active": false,
+            "items": [
+              {
+                "system": "back",
+                "visibility": "backButtonActive",
+                "titleType": "defaultText"
+              },
+              {
+                "system": "forward",
+                "enabled": false,
+                "titleType": "defaultText"
+              },
+              {
+                "system": "refresh",
+                "enabled": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "styling": {
+    "icon": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+    "navigationTitleImage": false,
+    "transitionInteractiveDelayMax": 0.2,
+    "menuAnimationDuration": 0.15,
+    "showNavigationBar": false,
+    "iosDarkMode": "auto",
+    "iosTintColor": "#0E0D08",
+    "iosTintColorDark": "#ffffff",
+    "iosTitleColor": "#0E0D08",
+    "iosTitleColorDark": "#ffffff",
+    "iosStatusBarBackgroundColor": "#ffffff00",
+    "iosStatusBarBackgroundColorDark": "#ffffff00",
+    "iosEnableBlurInStatusBar": false,
+    "iosSidebarFont": "Default",
+    "iosSidebarTextColor": "#0E0D08",
+    "iosSidebarTextColorDark": "#ffffff",
+    "iosSidebarBackgroundColor": "#f8f8f8",
+    "iosSidebarBackgroundColorDark": "#202020",
+    "iosNavigationBarTintColor": "#f8f8f8",
+    "iosNavigationBarTintColorDark": "#202020",
+    "iosTabBarTintColor": "#f8f8f8",
+    "iosTabBarTintColorDark": "#000000",
+    "iosTabBarInactiveColor": "#A1A1A1",
+    "iosTabBarInactiveColorDark": "#818181",
+    "iosHeaderImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+    "iosIcon": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+    "iosTheme": "default",
+    "showActionBar": false,
+    "androidBackgroundColor": "#FFFFFF",
+    "androidBackgroundColorDark": "#333333",
+    "androidSidebarBackgroundColor": "#FFFFFF",
+    "androidSidebarBackgroundColorDark": "#333333",
+    "androidSidebarForegroundColor": "#1A100B",
+    "androidSidebarForegroundColorDark": "#FFFFFF",
+    "androidSidebarSeparatorColor": "#CCCCCC",
+    "androidSidebarSeparatorColorDark": "#666666",
+    "androidSidebarHighlightColor": "#1A100B",
+    "androidSidebarHighlightColorDark": "#FFFFFF",
+    "androidShowLogoInSideBar": true,
+    "androidShowAppNameInSideBar": true,
+    "androidStatusBarBackgroundColor": "#5c5c5c00",
+    "androidStatusBarBackgroundColorDark": "#33333300",
+    "androidActionBarBackgroundColor": "#FFFFFF",
+    "androidActionBarBackgroundColorDark": "#333333",
+    "androidActionBarForegroundColor": "#1A100B",
+    "androidActionBarForegroundColorDark": "#FFFFFF",
+    "androidAccentColor": "#009688",
+    "androidAccentColorDark": "#80cbc4",
+    "androidSystemNavBarColor": "#FFFFFF",
+    "androidSystemNavBarColorDark": "#000000",
+    "androidTheme": "auto",
+    "androidIcon": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_android.png",
+    "androidHideTitleInActionBar": false,
+    "androidPullToRefreshColor": "#1A100B",
+    "androidPullToRefreshColorDark": "#FFFFFF",
+    "disableAnimations": false,
+    "androidTabBarTextColor": "#949494",
+    "androidTabBarTextColorDark": "#FFFFFF",
+    "androidTabBarBackgroundColor": "#FFFFFF",
+    "androidTabBarBackgroundColorDark": "#333333",
+    "androidTabBarIndicatorColor": "#1A100B",
+    "androidTabBarIndicatorColorDark": "#666666",
+    "androidTabPressedBackgroundColor": "#CCCCCC",
+    "androidTabPressedBackgroundColorDark": "#999999",
+    "androidSwipeNavigationBackgroundColor": "#FFFFFF",
+    "androidSwipeNavigationBackgroundColorDark": "#333333",
+    "androidSwipeNavigationActiveColor": "#000000",
+    "androidSwipeNavigationActiveColorDark": "#FFFFFF",
+    "androidSwipeNavigationInactiveColor": "#666666",
+    "androidSwipeNavigationInactiveColorDark": "#666666",
+    "androidWebviewTextZoom": null,
+    "hideWebviewAlpha": 0.5,
+    "splashScreen": {
+      "ios": {
+        "backgroundColor": "#FFFFFF",
+        "backgroundColorDark": "#ffffff",
+        "centerImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+        "centerImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+        "backgroundImage": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328074_xkq9nm960hytp_FFFFFF_1_2x2.png",
+        "backgroundImageDark": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328084_8gguhpn55fa7w_ffffff_1_2x2.png",
+        "animated": false,
+        "animationLoop": "once",
+        "animation": null,
+        "animationDark": null,
+        "animationFrame": null,
+        "animationFrameDark": null
+      },
+      "android": {
+        "launchImages": {
+          "xxxhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328248_1zmxvfjc2d2h0_720x720.png",
+          "xxhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328236_79mcuuawz78rj_540x540.png",
+          "xhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328224_t4dpwtrwm43ga_360x360.png",
+          "hdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328216_56az5z7e061vg_270x270.png",
+          "mdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328207_jufuh1yfeg0ta_180x180.png"
+        },
+        "launchImagesDark": {
+          "xxxhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328383_0dd9dcpwx6zzy_720x720.png",
+          "xxhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328345_qqknwchretdkc_540x540.png",
+          "xhdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328318_f44ajxz59fnhr_360x360.png",
+          "hdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328301_napgpbcq3p6g4_270x270.png",
+          "mdpi": "https://gonativeio.s3.amazonaws.com/app_files/bndmnxz/1786084328264_5uetmkqf72mg2_180x180.png"
+        },
+        "backgroundColor": "#FFFFFF",
+        "backgroundColorDark": "#ffffff",
+        "showSplash": true,
+        "animated": false,
+        "animationLoop": "once",
+        "animation": null,
+        "animationDark": null,
+        "animationFrame": null,
+        "animationFrameDark": null
+      }
+    },
+    "iosGlassDesign": false,
+    "iosTransparentNavBar": true,
+    "iosHideNavBarOnScroll": false,
+    "iosHideTabBarOnScroll": false,
+    "androidHideNavBarOnScroll": false,
+    "androidHideTabBarOnScroll": false,
+    "customIcons": {},
+    "iosStatusBarStyle": "auto",
+    "iosEnableOverlayInStatusBar": true,
+    "androidStatusBarStyle": "auto",
+    "androidEnableOverlayInStatusBar": true,
+    "iosActivityIndicatorColor": "#808080",
+    "iosActivityIndicatorColorDark": "#808080",
+    "androidActivityIndicatorColor": "#808080",
+    "androidActivityIndicatorColorDark": "#808080",
+    "forceViewportWidth": null,
+    "initialZoom": null,
+    "pinchToZoom": null,
+    "iosDynamicType": null,
+    "navigationTitleImageLocation": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+    "navigationTitleImageLocationDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png",
+    "androidHeaderImage": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_android.png",
+    "androidHeaderImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_android.png",
+    "iosHeaderImageDark": "https://s3.amazonaws.com/gonativeio/app_files/bndmnxz/app_icon_ios.png"
+  },
+  "permissions": {
+    "usesGeolocation": false,
+    "androidDownloadToPublicStorage": false,
+    "enableWebRTCamera": false,
+    "enableWebRTCMicrophone": false,
+    "iosLocationUsageDescription": "Land2Land  needs access to your location to customize your app experience.",
+    "iosCameraUsageDescription": "Land2Land needs access to your camera to upload photos.",
+    "iosPhotoLibraryUsageDescription": "Land2Land needs access to your photo library to upload photos.",
+    "iosMicrophoneUsageDescription": "Land2Land needs access to your microphone to capture audio.",
+    "iOSATTUserTrackingDescription": "",
+    "iOSRequestATTConsentOnLoad": false
+  },
+  "developmentTools": {
+    "enableWebConsoleLogs": false
+  },
+  "services": {
+    "oneSignalV5": {
+      "active": false
+    },
+    "socialLogin": {
+      "active": true,
+      "facebookLogin": {
+        "appId": "",
+        "clientToken": "",
+        "displayName": ""
+      },
+      "googleSignIn": {
+        "iosClientID": "",
+        "iosUrlScheme": "",
+        "androidClientID": ""
+      },
+      "appleSignIn": {
+        "active": true
+      }
+    }
+  },
+  "contextMenu": {
+    "linkActions": [
+      "copyLink",
+      "openExternal"
+    ],
+    "enabled": false
+  },
+  "allowZoom": null,
+  "security": {
+    "network": {
+      "allowInsecure": null
+    }
+  }
+}
