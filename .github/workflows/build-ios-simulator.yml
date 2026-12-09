@@ -27,6 +27,24 @@ jobs:
         run: |
           tuist install
 
+      
+      - name: Inspect Swift Package Configuration
+        run: |
+          echo "===== Package.resolved files ====="
+          find . -name "Package.resolved" -not -path "*/.build/*" -print
+
+          echo "===== Tuist manifests ====="
+          find . -name "Package.swift" -o -name "Project.swift" -o -name "Tuist.swift"
+
+          echo "===== Registry references ====="
+          grep -Rni "median" \
+            --include="Package.resolved" \
+            --include="Package.swift" \
+            --include="Project.swift" \
+            --include="Tuist.swift" \
+            . || true
+
+
       - name: Generate Xcode project
         run: |
           tuist generate --no-open
