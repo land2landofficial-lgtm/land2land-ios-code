@@ -1,0 +1,37 @@
+
+name: Build Land2Land iOS Simulator App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+
+      - name: Install Tuist
+        run: |
+          curl -Ls https://install.tuist.io | bash
+
+      - name: Install dependencies
+        run: |
+          tuist install
+
+      - name: Generate Xcode project
+        run: |
+          tuist generate --no-open
+
+      - name: List available schemes
+        run: |
+          xcodebuild -list
+
+      # Add the simulator build step after
+      # confirming the actual scheme and project.
+
